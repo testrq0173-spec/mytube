@@ -138,11 +138,11 @@ Future<void> loadFonts() async {
       : '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
   ByteData read(String f) => ByteData.sublistView(File(f).readAsBytesSync());
   final roboto = FontLoader('Roboto');
-  for (final w in ['regular', 'medium', 'bold', 'black']) {
-    roboto.addFont(Future.value(read('$root/roboto-$w.ttf')));
+  for (final w in ['Regular', 'Medium', 'Bold', 'Black']) {
+    roboto.addFont(Future.value(read('$root/Roboto-$w.ttf')));
   }
   await roboto.load();
-  await (FontLoader('MaterialIcons')..addFont(Future.value(read('$root/materialicons-regular.otf')))).load();
+  await (FontLoader('MaterialIcons')..addFont(Future.value(read('$root/MaterialIcons-Regular.otf')))).load();
 }
 
 void mockPhone() {
