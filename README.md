@@ -32,11 +32,15 @@ Losing that key (`~/.android/debug.keystore`) means phones refuse every later up
 
 ## Publishing a version
 
-The app looks at the releases of `testrq0173-spec/mytube` (`lib/data/update.dart`).
+GitHub builds and publishes it (`.github/workflows/release.yml`), and the app finds it in this
+repository's releases.
 
 1. Raise the version in `pubspec.yaml` (both numbers) and `appVersion` in `lib/data/update.dart`.
-2. Run the checks, build, and copy the APK to `MyTube-<version>.apk`; the app looks for that name.
-3. `gh release create v<version> MyTube-<version>.apk -R testrq0173-spec/mytube --notes "What's new"`
+2. Say what's new in `WHATSNEW.md`; the app shows it.
+3. Run the checks above, those that ask YouTube too, as GitHub doesn't, and push to `main`.
+
+The signing key is there as the secret `ANDROID_KEYSTORE`, which can't be read back: the file itself
+still needs a backup.
 
 ## License
 
