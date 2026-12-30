@@ -97,6 +97,8 @@ void main() {
   });
 
   test('an older version finds the published one and downloads it whole', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    HttpOverrides.global = null; // The binding's own answers everything with 400.
     final folder = Directory.systemTemp.createTempSync('mytube_live');
     addTearDown(() => folder.deleteSync(recursive: true));
     final u = Updater(() async => folder, version: '0.1.0');
