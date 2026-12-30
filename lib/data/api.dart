@@ -239,6 +239,9 @@ class Tube {
 
   Future<CommentPage> comments(String token) async => commentPage(await _call('next', {'continuation': token}));
 
+  /// The token for Shorts like this one: a small protobuf with just its id.
+  static String shortsLike(String id) => base64Url.encode([10, id.length, ...ascii.encode(id)]);
+
   /// Shorts to swipe through; the first ones for no [token].
   Future<({List<String> ids, String? next})> shorts([String? token]) async {
     if (token == null) {

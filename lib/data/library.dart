@@ -167,6 +167,16 @@ class Library extends ChangeNotifier {
     _changed(tell: first);
   }
 
+  /// How far [id], which is in the history already, was seen in the end.
+  void reached(String id, Duration position, Duration? length) {
+    final old = _seen[id];
+    if (old == null) return;
+    final i = history.indexOf(old);
+    final v = length == null ? old.video : old.video.copyWith(length: length);
+    history[i] = _seen[id] = Watched(v, old.at, position, old.short);
+    _changed(tell: false);
+  }
+
   void forget(String id) {
     history.removeWhere((h) => h.video.id == id);
     _seen.remove(id);

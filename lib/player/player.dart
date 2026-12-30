@@ -12,6 +12,7 @@ import '../data/library.dart';
 import '../data/manifest.dart';
 import '../data/models.dart';
 import '../data/settings.dart';
+import '../data/taste.dart';
 import 'window.dart';
 
 /// Makes what shows a video from its addresses.
@@ -124,7 +125,8 @@ class Player extends BaseAudioHandler with ChangeNotifier, WidgetsBindingObserve
     final some = (_info?.related.items ?? const <Item>[]).whereType<Video>().where(
       (v) => !v.short && !v.upcoming && !v.live && v.id != own && !library.hidden(v),
     );
-    return some.where((v) => !_played.contains(v.id)).firstOrNull ?? some.firstOrNull;
+    final fresh = some.where((v) => !_played.contains(v.id));
+    return fresh.where((v) => library.partOf(v.id) < 0.9).firstOrNull ?? fresh.firstOrNull ?? some.firstOrNull;
   }
 
   bool get hasPrevious => queueIndex > 0 || _before.isNotEmpty;
@@ -193,7 +195,7 @@ class Player extends BaseAudioHandler with ChangeNotifier, WidgetsBindingObserve
     try {
       final i = await tube.watch(_video!.id, playlist: mix);
       if (turn != _turn) return;
-      _info = i;
+      _info = i.withRelated(Taste(library).rank(i.related.items));
       if (mix != null && i.queue.length > 1) {
         list = i.queue;
         queueIndex = list.indexWhere((x) => x.id == _video!.id);

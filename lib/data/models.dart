@@ -260,6 +260,20 @@ class WatchInfo {
   /// The playlist or mix it was opened from.
   final List<Video> queue;
 
+  WatchInfo withRelated(List<Item> items) => WatchInfo(
+    video: video,
+    fullViews: fullViews,
+    date: date,
+    likes: likes,
+    description: description,
+    subscribers: subscribers,
+    commentCount: commentCount,
+    commentsToken: commentsToken,
+    related: Page(items, related.next),
+    chapters: chapters,
+    queue: queue,
+  );
+
   Channel get channel => Channel(
     id: video.channelId ?? '',
     name: video.channel,

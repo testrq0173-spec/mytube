@@ -69,20 +69,35 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   late final _app = context.app;
   late final _feed = HomeFeed(_app.tube, _app.library, _app.subs);
   late final _pager = Pager((token) async {
-    if (token == null) _feed.restart(HomeFeed.topics[_topic]);
+    if (token == null) {
+      _at = DateTime.now();
+      _feed.restart(_topic);
+      _topics.value = _feed.topics;
+    }
     final items = await _feed.more();
     return Page(items, items.isEmpty ? null : 'more');
   });
   final _scroll = ScrollController();
-  int _topic = 0;
+  String _topic = 'All';
+  late final _topics = ValueNotifier(_feed.topics);
+  DateTime _at = DateTime.now();
+
+  /// Come back to after a while, it has new videos, unless the viewer is in the middle of it.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || _topic != 'All' || _app.nav.expanded) return;
+    final top = !_scroll.hasClients || _scroll.offset < 10;
+    if (top && DateTime.now().difference(_at) > const Duration(minutes: 30)) _pager.start();
+  }
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _pager.start();
     _app.nav.again.addListener(_again);
     _region = _app.settings.region;
@@ -99,9 +114,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _app.nav.again.removeListener(_again);
     _app.settings.removeListener(_settings);
     _pager.dispose();
+    _topics.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -132,9 +149,10 @@ class _HomeScreenState extends State<HomeScreen> {
             TopBar(
               bottom: Align(
                 alignment: Alignment.centerLeft,
-                child: StatefulBuilder(
-                  builder: (_, set) => Chips(HomeFeed.topics, _topic, (i) {
-                    set(() => _topic = i);
+                child: ValueListenableBuilder(
+                  valueListenable: _topics,
+                  builder: (_, topics, _) => Chips(topics, topics.indexOf(_topic), (i) {
+                    setState(() => _topic = topics[i]);
                     _pager.items.clear();
                     if (_scroll.hasClients) _scroll.jumpTo(0);
                     _pager.start();

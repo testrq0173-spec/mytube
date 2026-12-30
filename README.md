@@ -10,7 +10,8 @@ owner's own phone only, and it isn't made or approved by YouTube or Google.
 ## Where things are
 
 - `lib/data/api.dart` asks YouTube, `parse.dart` reads its answers, `manifest.dart` makes the DASH
-  manifest that gives every quality; `library.dart` is what's kept on the phone; `feed.dart` makes Home.
+  manifest that gives every quality; `library.dart` is what's kept on the phone; `feed.dart` makes Home and
+  Shorts out of what `taste.dart` learns from the history (on the phone only).
 - `lib/player/player.dart` plays, in the background too. `MainActivity.kt` does picture-in-picture.
 - `lib/ui/player_layer.dart` moves the video between the page, the small player and the full screen.
 
@@ -19,6 +20,7 @@ owner's own phone only, and it isn't made or approved by YouTube or Google.
     flutter analyze
     flutter test
     flutter test --run-skipped test/live_test.dart                            # YouTube as it is today
+    flutter test --run-skipped test/taste_live_test.dart                      # Home and Shorts for two tastes
     flutter test --run-skipped --update-goldens test/shots_live_test.dart     # pictures in test/shots/
 
 ## Build

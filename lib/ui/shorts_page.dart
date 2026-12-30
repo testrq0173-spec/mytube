@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
+import '../data/feed.dart';
 import '../data/models.dart';
 import '../player/player.dart' show makeController;
 import 'app.dart';
@@ -28,8 +29,8 @@ class _ShortsScreenState extends State<ShortsScreen> with WidgetsBindingObserver
   late final _app = context.app;
   late final _all = [...widget.start];
   final _pages = PageController();
-  String? _next;
-  bool _asked = false, _loading = false, _front = true;
+  late var _feed = ShortsFeed(_app.tube, _app.library, first: widget.start.firstOrNull);
+  bool _done = false, _loading = false, _front = true;
   Object? _error;
   int _now = 0;
 
@@ -61,32 +62,23 @@ class _ShortsScreenState extends State<ShortsScreen> with WidgetsBindingObserver
     if (!_tab || _app.nav.tab != 1 || _loading) return;
     setState(() {
       _all.clear();
-      _next = null;
-      _asked = false;
+      _feed = ShortsFeed(_app.tube, _app.library);
+      _done = false;
       _now = 0;
     });
     unawaited(_more());
   }
 
   Future<void> _more() async {
-    if (_loading || (_asked && _next == null)) return;
+    if (_loading || _done) return;
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      // The first answer holds just one, so it's asked on until there are a few.
-      final before = _all.length;
-      do {
-        final got = await _app.tube.shorts(_next);
-        _asked = true;
-        _next = got.next;
-        for (final id in got.ids) {
-          if (_all.every((v) => v.id != id) && _app.library.seen(id) == null) {
-            _all.add(Video(id: id, title: '', short: true));
-          }
-        }
-      } while (_next != null && _all.length < before + 4);
+      final got = await _feed.more();
+      _done = got.isEmpty;
+      _all.addAll(got.where((v) => _all.every((x) => x.id != v.id)));
     } catch (e) {
       _error = e;
     }
@@ -200,13 +192,17 @@ class _ShortState extends State<_Short> {
     super.didUpdateWidget(old);
     if (old.on != widget.on) {
       if (widget.on) _paused = false;
-      if (!widget.on) unawaited(_c?.seekTo(Duration.zero));
+      if (!widget.on) {
+        _left();
+        unawaited(_c?.seekTo(Duration.zero));
+      }
       _run();
     }
   }
 
   @override
   void dispose() {
+    if (widget.on) _left();
     _c?.removeListener(_changed);
     unawaited(_c?.dispose());
     super.dispose();
@@ -251,7 +247,17 @@ class _ShortState extends State<_Short> {
 
   void _changed() {
     final v = _c?.value;
-    if (v != null && v.hasError) _again(v.errorDescription ?? 'error');
+    if (v == null) return;
+    if (v.hasError) return _again(v.errorDescription ?? 'error');
+    if (widget.on && v.position > _far) _far = v.position;
+  }
+
+  /// The furthest it got, which says whether it was liked or swiped away.
+  Duration _far = Duration.zero;
+  bool _begun = false;
+
+  void _left() {
+    if (_begun && !_app.settings.pauseHistory) _app.library.reached(_v.id, _far, _v.length);
   }
 
   void _run() {
@@ -259,8 +265,9 @@ class _ShortState extends State<_Short> {
     if (c == null || !c.value.isInitialized) return;
     if (widget.on && !_paused) {
       unawaited(c.play());
-      if (!_app.settings.pauseHistory) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _app.library.watched(_v, _v.length ?? Duration.zero));
+      if (!_begun && !_app.settings.pauseHistory) {
+        _begun = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) => _app.library.watched(_v, _far));
       }
     } else {
       unawaited(c.pause());

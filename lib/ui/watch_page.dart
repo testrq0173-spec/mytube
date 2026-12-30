@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../data/api.dart';
 import '../data/models.dart';
+import '../data/taste.dart';
 import '../data/parse.dart' show age, clock;
 import '../player/player.dart';
 import 'app.dart';
@@ -27,7 +28,10 @@ class _WatchPageState extends State<WatchPage> {
   Player get _p => _app.player;
   _Panel? _panel;
   late final _related = Pager((token) async {
-    if (token != null) return _app.tube.moreRelated(token);
+    if (token != null) {
+      final p = await _app.tube.moreRelated(token);
+      return Page(Taste(_app.library).rank(p.items), p.next);
+    }
     return _p.info?.related ?? const Page([]);
   });
   Pager? _byChannel;
