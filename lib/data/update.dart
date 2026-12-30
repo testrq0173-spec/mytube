@@ -10,7 +10,7 @@ import 'package:http/http.dart' as http;
 /// This app's version, the same as in pubspec.yaml (a test holds them together).
 const appVersion = '0.2.0';
 
-const _releases = 'https://api.github.com/repos/testrq0173-spec/mytube-releases/releases?per_page=10';
+const _releases = 'https://api.github.com/repos/testrq0173-spec/mytube/releases?per_page=10';
 const _channel = MethodChannel('mytube/update');
 
 /// A version newer than this one, as published on GitHub.

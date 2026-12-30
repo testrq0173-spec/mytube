@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:mytube/data/api.dart';
+import 'package:mytube/data/update.dart';
 import 'package:mytube/data/models.dart';
 
 void say(Object? o) => stdout.writeln(o);
@@ -94,4 +95,14 @@ void main() {
         ..writeAsStringSync(p.dash ?? '');
     }
   });
+
+  test('an older version finds the published one and downloads it whole', () async {
+    final folder = Directory.systemTemp.createTempSync('mytube_live');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final u = Updater(() async => folder, version: '0.1.0');
+    await u.check();
+    expect((u.state, u.error), (UpdateState.found, ''));
+    await u.download();
+    expect((u.state, u.error), (UpdateState.ready, ''));
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }

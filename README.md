@@ -30,13 +30,14 @@ Losing that key (`~/.android/debug.keystore`) means phones refuse every later up
 
 ## Publishing a version
 
-The app looks at the releases of `testrq0173-spec/mytube-releases` (`lib/data/update.dart`).
+The app looks at the releases of `testrq0173-spec/mytube` (`lib/data/update.dart`).
 
 1. Raise the version in `pubspec.yaml` (both numbers) and `appVersion` in `lib/data/update.dart`.
 2. Run the checks, build, and copy the APK to `MyTube-<version>.apk`; the app looks for that name.
-3. `gh release create v<version> MyTube-<version>.apk -R testrq0173-spec/mytube-releases --notes "What's new"`
+3. `gh release create v<version> MyTube-<version>.apk -R testrq0173-spec/mytube --notes "What's new"`
 
 ## License
 
-How a video's addresses are found is taken from Duotone, which follows ytm-rs
-(github.com/grapedjuice/ytm-rs, GPL-3.0). So this app is under GPL-3.0 as well, should it ever be shared.
+GPL-3.0, see [LICENSE](LICENSE). How a video's addresses are found is taken from
+[Duotone](https://github.com/testrq0173-spec/duotone), which follows
+[ytm-rs](https://github.com/grapedjuice/ytm-rs).
